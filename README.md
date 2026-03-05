@@ -17,6 +17,7 @@ This website integrates with Stripe to offer tiered subscription plans with:
 ┌─────────────────────────────────────────────────────────────────┐
 │              Marketing Website (Cloudflare Pages)               │
 │                     https://h-factor.co.uk                      │
+│                       [THIS REPO]                               │
 └─────────────────────────────────────────────────────────────────┘
                                 │
                     ┌───────────┴───────────┐
@@ -24,36 +25,40 @@ This website integrates with Stripe to offer tiered subscription plans with:
             ┌───────────────┐      ┌────────────────┐
             │   Cloudflare  │      │   Backend API  │
             │   Functions   │      │   (Railway)    │
-            │ stripe-products│      │                │
+            │ stripe-products│      │  [hfactordev]  │
             └───────────────┘      └────────────────┘
                     │               api.h-factor.co.uk
                     │                       │
-                    ▼                  ┌────┴─────┐
-            ┌───────────────┐          ▼          ▼
-            │ Stripe Products│   ┌──────────┐ ┌────────┐
-            │      API       │   │  Stripe  │ │Supabase│
-            └───────────────┘   │ Checkout │ │  (DB)  │
-                                │& Webhooks│ └────────┘
+                    ▼                  ┌────┴──────────────┐
+            ┌───────────────┐          ▼                   ▼
+            │ Stripe Products│   ┌──────────┐   ┌──────────────────┐
+            │      API       │   │  Stripe  │   │  PostgreSQL DB   │
+            └───────────────┘   │ Checkout │   │  (on Railway)    │
+                                │& Webhooks│   └──────────────────┘
                                 └──────────┘
                                       │
                                       ▼
-                               ┌────────────────┐
-                               │   Automated    │
-                               │   Onboarding   │
-                               │ (User Creation,│
-                               │ Welcome Email) │
-                               └────────────────┘
+                        ┌─────────────────────────┐
+                        │      Main App (Vercel)  │
+                        │   https://app.h-factor. │
+                        │         co.uk           │
+                        │      [hfactordev]       │
+                        └─────────────────────────┘
 ```
 
 ### Infrastructure Stack
 
-| Layer | Service | Purpose |
-|-------|---------|---------|
-| Frontend | Cloudflare Pages | Marketing website, pricing calculator |
-| Backend API | Railway | Stripe checkout + webhook handler |
-| Database | Supabase (PostgreSQL) | Users, companies, subscriptions |
-| Payments | Stripe | Subscription billing |
-| Email | Gmail SMTP / Resend | Welcome emails to customers |
+| Layer | Service | Repo | URL |
+|-------|---------|------|-----|
+| Marketing site | Cloudflare Pages | `h-factor-website` (this repo) | `h-factor.co.uk` |
+| Main app frontend | Vercel | `hfactordev` | `app.h-factor.co.uk` |
+| Backend API | Railway (`hfactor-api`) | `hfactordev` | `api.h-factor.co.uk` |
+| Database | PostgreSQL on Railway | `hfactordev` | internal |
+| Payments | Stripe | — | — |
+| Email | Nodemailer / SMTP | `hfactordev` | — |
+
+> **This repo** only handles the marketing/pricing site on Cloudflare Pages.
+> The backend, database, and main app all live in `hfactordev`.
 
 ### Components:
 
@@ -146,11 +151,13 @@ STRIPE_SECRET_KEY=sk_xxxxx          # Your Stripe secret key (for stripe-product
 
 ### 3. Backend API Configuration
 
-The backend at `https://api.h-factor.co.uk` runs on **Railway** and needs:
+The backend at `https://api.h-factor.co.uk` runs on **Railway** (`hfactor-api` service in the `hfactordev` repo).
+
+It exposes:
 - `POST /api/stripe/create-checkout` — creates Stripe checkout session
 - `POST /api/stripe/webhook` — receives Stripe events, creates users, sends email
 
-See **DEPLOYMENT_GUIDE.md** for full Railway + Supabase setup instructions.
+The backend code is **complete and intact** in `hfactordev/backend/`. It just needs the Railway service active with correct environment variables. See that repo for deployment details.
 
 ### 4. Webhook Configuration
 
