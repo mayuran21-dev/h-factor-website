@@ -23,25 +23,37 @@ This website integrates with Stripe to offer tiered subscription plans with:
                     ▼                       ▼
             ┌───────────────┐      ┌────────────────┐
             │   Cloudflare  │      │   Backend API  │
-            │   Functions   │      │(Azure Static   │
-            │ stripe-products│      │  Web Apps)    │
+            │   Functions   │      │   (Railway)    │
+            │ stripe-products│      │                │
             └───────────────┘      └────────────────┘
                     │               api.h-factor.co.uk
                     │                       │
-                    ▼                       ▼
-            ┌───────────────┐      ┌────────────────┐
-            │ Stripe Products│      │ Stripe Checkout│
-            │      API       │      │   & Webhooks   │
-            └───────────────┘      └────────────────┘
-                                            │
-                                            ▼
-                                    ┌────────────────┐
-                                    │   Automated    │
-                                    │   Onboarding   │
-                                    │ (User Creation,│
-                                    │ Welcome Email) │
-                                    └────────────────┘
+                    ▼                  ┌────┴─────┐
+            ┌───────────────┐          ▼          ▼
+            │ Stripe Products│   ┌──────────┐ ┌────────┐
+            │      API       │   │  Stripe  │ │Supabase│
+            └───────────────┘   │ Checkout │ │  (DB)  │
+                                │& Webhooks│ └────────┘
+                                └──────────┘
+                                      │
+                                      ▼
+                               ┌────────────────┐
+                               │   Automated    │
+                               │   Onboarding   │
+                               │ (User Creation,│
+                               │ Welcome Email) │
+                               └────────────────┘
 ```
+
+### Infrastructure Stack
+
+| Layer | Service | Purpose |
+|-------|---------|---------|
+| Frontend | Cloudflare Pages | Marketing website, pricing calculator |
+| Backend API | Railway | Stripe checkout + webhook handler |
+| Database | Supabase (PostgreSQL) | Users, companies, subscriptions |
+| Payments | Stripe | Subscription billing |
+| Email | Gmail SMTP / Resend | Welcome emails to customers |
 
 ### Components:
 
@@ -134,14 +146,11 @@ STRIPE_SECRET_KEY=sk_xxxxx          # Your Stripe secret key (for stripe-product
 
 ### 3. Backend API Configuration
 
-Your backend at `https://api.h-factor.co.uk` is already configured with:
-- Stripe webhook handler at `/api/stripe/webhook`
-- Checkout session creation at `/api/stripe/create-checkout`
-- Automated onboarding on `checkout.session.completed` events
-- Email service for welcome messages
-- User and company creation
+The backend at `https://api.h-factor.co.uk` runs on **Railway** and needs:
+- `POST /api/stripe/create-checkout` — creates Stripe checkout session
+- `POST /api/stripe/webhook` — receives Stripe events, creates users, sends email
 
-See **backend repository → AUTOMATED_ONBOARDING.md** for backend setup details.
+See **DEPLOYMENT_GUIDE.md** for full Railway + Supabase setup instructions.
 
 ### 4. Webhook Configuration
 
