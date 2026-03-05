@@ -3330,7 +3330,14 @@
                             <span class="input-hint">Total employees across all locations</span>
                         </div>
 
-                        <!-- Step 4: Email Address (REQUIRED for account creation) -->
+                        <!-- Step 4: Company Name (REQUIRED for account creation) -->
+                        <div class="calculator-form-group">
+                            <label class="calculator-label" for="customer-company">Company Name *</label>
+                            <input type="text" id="customer-company" class="calculator-input" placeholder="e.g., Acme Ltd" required>
+                            <span class="input-hint">Your company or organisation name</span>
+                        </div>
+
+                        <!-- Step 5: Email Address (REQUIRED for account creation) -->
                         <div class="calculator-form-group">
                             <label class="calculator-label" for="customer-email">Email Address *</label>
                             <input type="email" id="customer-email" class="calculator-input" placeholder="your@email.com" required>
@@ -3541,6 +3548,7 @@
         let customerNumEmployees = 0;
         let customerNumEntities = 0;
         let customerEmail = '';
+        let customerCompany = '';
 
         // Tier name mapping for display
         const TIER_NAMES = {
@@ -3631,7 +3639,15 @@
             const companyType = document.querySelector('input[name="companyType"]:checked').value;
             const numEmployees = parseInt(document.getElementById('num-employees').value);
             const numEntities = parseInt(document.getElementById('num-entities').value) || 0;
+            const company = document.getElementById('customer-company').value.trim();
             const email = document.getElementById('customer-email').value.trim();
+
+            // Validate company name
+            if (!company) {
+                alert('Please enter your company name');
+                document.getElementById('customer-company').focus();
+                return;
+            }
 
             // Validate email
             if (!email || !email.includes('@')) {
@@ -3665,6 +3681,7 @@
             }
 
             // Store customer data for checkout
+            customerCompany = company;
             customerEmail = email;
             customerNumEmployees = numEmployees;
             customerNumEntities = numEntities;
@@ -3852,6 +3869,7 @@
                         planName: planName,
                         isHoldingCompany: isHoldingCompany,
                         customerEmail: customerEmail,
+                        companyName: customerCompany,
                         successUrl: window.location.origin + '/success.html',
                         cancelUrl: window.location.origin + '/#pricing',
                         trialDays: trialDays,
